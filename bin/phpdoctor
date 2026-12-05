@@ -1,0 +1,23 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+require dirname(__DIR__) . '/src/Doctor.php';
+
+use PhpProjectDoctor\Doctor;
+
+$root = $argv[1] ?? getcwd();
+if (!is_dir($root)) {
+    fwrite(STDERR, "Project directory not found: {$root}\n");
+    exit(2);
+}
+$checks = (new Doctor())->inspect($root);
+$failed = 0;
+foreach ($checks as $check) {
+    $symbol = match ($check['status']) { 'PASS' => '✓', 'WARN' => '!', default => 'i' };
+    printf("[%s] %-5s %s — %s\n", $symbol, $check['status'], $check['check'], $check['detail']);
+    if ($check['status'] === 'WARN') $failed++;
+}
+printf("\n%d check(s), %d warning(s).\n", count($checks), $failed);
+exit($failed > 0 ? 1 : 0);
