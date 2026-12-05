@@ -1,0 +1,4 @@
+{
+  "required_extensions": ["json", "mbstring", "openssl", "pdo"],
+  "writable_directories": ["storage", "bootstrap/cache"]
+}
